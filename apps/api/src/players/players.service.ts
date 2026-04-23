@@ -136,12 +136,10 @@ export class PlayersService {
       throw new InternalServerErrorException('LEGION_API_KEY is missing');
     }
 
-    const players = await this.fetchLegion<LegionPlayer[]>(
+    const player = await this.fetchLegion<LegionPlayer>(
       `${apiBaseUrl}/players/byName/${encodeURIComponent(playerName)}`,
       apiKey,
     );
-
-    const player = players[0];
 
     if (!player || typeof player !== 'object') {
       throw new NotFoundException(
