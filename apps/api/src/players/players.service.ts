@@ -15,6 +15,8 @@ import type {
 type LegionPlayer = Record<string, unknown>;
 type LegionStats = Record<string, unknown>;
 
+const LEGION_CDN_BASE_URL = 'https://cdn.legiontd2.com/';
+
 function toNumber(value: unknown): number | null {
   if (typeof value === 'number' && Number.isFinite(value)) {
     return value;
@@ -59,6 +61,24 @@ function escapeFilterValue(value: string) {
   return value.replaceAll('"', '\\"');
 }
 
+function normalizeLegionAssetUrl(value: unknown) {
+  if (typeof value !== 'string') {
+    return null;
+  }
+
+  const trimmedValue = value.trim();
+
+  if (!trimmedValue) {
+    return null;
+  }
+
+  if (/^(?:[a-z]+:)?\/\//i.test(trimmedValue)) {
+    return trimmedValue;
+  }
+
+  return `${LEGION_CDN_BASE_URL}${trimmedValue.replace(/^\/+/, '')}`;
+}
+
 function mapPocketBaseRecordToProfile(
   record: PocketBasePlayerRecord,
 ): PlayerProfile {
@@ -66,7 +86,7 @@ function mapPocketBaseRecordToProfile(
     playerName: record.player_name,
     displayName: record.display_name,
     externalPlayerId: record.external_player_id,
-    avatarUrl: record.avatar_url,
+    avatarUrl: normalizeLegionAssetUrl(record.avatar_url),
     rankedElo: record.ranked_elo,
     wins: record.wins,
     losses: record.losses,
@@ -193,7 +213,7 @@ export class PlayersService {
       playerName: displayName,
       displayName,
       externalPlayerId: String(player.id ?? player._id ?? displayName),
-      avatarUrl: typeof player.avatarUrl === 'string' ? player.avatarUrl : null,
+      avatarUrl: normalizeLegionAssetUrl(player.avatarUrl),
       rankedElo:
         toNumber(stats.overallElo) ??
         toNumber(stats.ladderPoints) ??
