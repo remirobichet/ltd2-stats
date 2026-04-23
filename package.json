@@ -1,0 +1,27 @@
+{
+  "name": "ltd2-climb",
+  "description": "🛡️ Legion TD 2 stats checker",
+  "private": false,
+  "type": "module",
+  "packageManager": "pnpm@10.27.0",
+  "scripts": {
+    "build": "pnpm build:web && pnpm build:api",
+    "build:api": "pnpm --filter @ltd2-climb/api build",
+    "build:web": "dotenv -e .env -- pnpm --filter @ltd2-climb/web build",
+    "dev:api": "dotenv -e .env -- pnpm --filter @ltd2-climb/api dev",
+    "dev:web": "dotenv -e .env -- pnpm --filter @ltd2-climb/web dev",
+    "format": "prettier . --write",
+    "lint": "pnpm lint:web && pnpm lint:api",
+    "lint:api": "pnpm --filter @ltd2-climb/api lint",
+    "lint:web": "pnpm --filter @ltd2-climb/web lint",
+    "test": "pnpm test:web:unit && pnpm test:api",
+    "test:api": "pnpm --filter @ltd2-climb/api test",
+    "test:web:e2e": "dotenv -e .env -- pnpm --filter @ltd2-climb/web test:e2e",
+    "test:web:unit": "pnpm --filter @ltd2-climb/web test:unit"
+  },
+  "devDependencies": {
+    "dotenv-cli": "^8.0.0",
+    "prettier": "^3.8.3",
+    "prettier-plugin-tailwindcss": "0.0.0-insiders.f7d2598"
+  }
+}

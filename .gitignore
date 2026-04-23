@@ -1,0 +1,16 @@
+.nuxt
+.output
+.data
+coverage
+dist
+node_modules
+playwright-report
+test-results
+.env
+.turbo
+apps/*/.nuxt
+apps/*/.output
+apps/*/dist
+apps/*/coverage
+apps/*/playwright-report
+apps/*/test-results

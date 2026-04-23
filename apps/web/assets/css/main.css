@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-background: #0a0d14;
+  --color-panel: #101725;
+  --color-border: #263348;
+  --color-text: #f4f7fb;
+  --color-text-muted: #98a4b7;
+  --color-accent: #65d6a6;
+  --color-accent-strong: #3fb58b;
+  --color-danger: #ff6b6b;
+}
+
+body {
+  background:
+    radial-gradient(circle at top, rgba(101, 214, 166, 0.12), transparent 24%),
+    linear-gradient(180deg, #09111b 0%, #070a11 100%);
+  color: var(--color-text);
+  min-height: 100vh;
+}
+
+* {
+  border-color: var(--color-border);
+}
+
+.surface {
+  background-color: color-mix(in srgb, var(--color-panel) 88%, black);
+  backdrop-filter: blur(10px);
+}
