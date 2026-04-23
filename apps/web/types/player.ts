@@ -9,7 +9,10 @@ export interface PlayerProfile {
   gamesPlayed: number;
   winRate: number;
   currentStreak: number | null;
-  bestLegion: string | null;
+  lpGamesThisWeek: number | null;
+  overallElo: number | null;
+  overallPeakElo: number | null;
+  overallPeakEloThisSeason: number | null;
   ladderRank: number | null;
   lastUpdatedAt: string;
   source: 'api' | 'cache';

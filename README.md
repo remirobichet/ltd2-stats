@@ -35,7 +35,10 @@ Create a `players` collection with these fields:
 - `games_played` number
 - `win_rate` number
 - `current_streak` number
-- `best_legion` text
+- `lp_games_this_week` number
+- `overall_elo` number
+- `overall_peak_elo` number
+- `overall_peak_elo_this_season` number
 - `ladder_rank` number
 - `last_synced_at` date
 - `raw_payload` json

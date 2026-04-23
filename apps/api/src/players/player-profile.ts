@@ -9,7 +9,10 @@ export interface PlayerProfile {
   gamesPlayed: number;
   winRate: number;
   currentStreak: number | null;
-  bestLegion: string | null;
+  lpGamesThisWeek: number | null;
+  overallElo: number | null;
+  overallPeakElo: number | null;
+  overallPeakEloThisSeason: number | null;
   ladderRank: number | null;
   lastUpdatedAt: string;
   source: 'api' | 'cache';
@@ -28,7 +31,10 @@ export interface PocketBasePlayerRecord {
   games_played: number;
   win_rate: number;
   current_streak: number | null;
-  best_legion: string | null;
+  lp_games_this_week: number | null;
+  overall_elo: number | null;
+  overall_peak_elo: number | null;
+  overall_peak_elo_this_season: number | null;
   ladder_rank: number | null;
   last_synced_at: string;
   raw_payload: Record<string, unknown>;

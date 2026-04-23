@@ -79,25 +79,76 @@ function normalizeLegionAssetUrl(value: unknown) {
   return `${LEGION_CDN_BASE_URL}${trimmedValue.replace(/^\/+/, '')}`;
 }
 
+function toObject(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === 'object' ? (value as Record<string, unknown>) : null;
+}
+
+function normalizeCurrentStreak(
+  stats: Record<string, unknown> | null,
+  player: Record<string, unknown> | null,
+  fallback = 0,
+) {
+  const winStreak = toNumber(stats?.winStreak) ?? toNumber(player?.winStreak);
+  const lossStreak = toNumber(stats?.lossStreak) ?? toNumber(player?.lossStreak);
+
+  if (winStreak && winStreak > 0) {
+    return winStreak;
+  }
+
+  if (lossStreak && lossStreak > 0) {
+    return -lossStreak;
+  }
+
+  return fallback;
+}
+
 function mapPocketBaseRecordToProfile(
   record: PocketBasePlayerRecord,
 ): PlayerProfile {
+  const rawPayload = toObject(record.raw_payload) ?? {};
+  const rawStats = toObject(rawPayload.stats);
+  const rawPlayer = toObject(rawPayload.player);
+  const wins =
+    toNumber(rawStats?.rankedWinsThisSeason) ??
+    toNumber(rawPlayer?.rankedWinsThisSeason) ??
+    record.wins;
+  const losses =
+    toNumber(rawStats?.rankedLossesThisSeason) ??
+    toNumber(rawPlayer?.rankedLossesThisSeason) ??
+    record.losses;
+  const gamesPlayed = wins + losses;
+
   return {
     playerName: record.player_name,
     displayName: record.display_name,
     externalPlayerId: record.external_player_id,
     avatarUrl: normalizeLegionAssetUrl(record.avatar_url),
     rankedElo: record.ranked_elo,
-    wins: record.wins,
-    losses: record.losses,
-    gamesPlayed: record.games_played,
-    winRate: record.win_rate,
-    currentStreak: record.current_streak,
-    bestLegion: record.best_legion,
+    wins,
+    losses,
+    gamesPlayed,
+    winRate: calculateWinRate(wins, losses, gamesPlayed),
+    currentStreak: normalizeCurrentStreak(rawStats, rawPlayer, record.current_streak ?? 0),
+    lpGamesThisWeek:
+      record.lp_games_this_week ??
+      toNumber(rawStats?.lpGamesThisWeek) ??
+      toNumber(rawPlayer?.lpGamesThisWeek),
+    overallElo:
+      record.overall_elo ??
+      toNumber(rawStats?.overallElo) ??
+      toNumber(rawPlayer?.overallElo) ??
+      record.ranked_elo,
+    overallPeakElo:
+      record.overall_peak_elo ??
+      toNumber(rawStats?.overallPeakElo) ?? toNumber(rawPlayer?.overallPeakElo),
+    overallPeakEloThisSeason:
+      record.overall_peak_elo_this_season ??
+      toNumber(rawStats?.overallPeakEloThisSeason) ??
+      toNumber(rawPlayer?.overallPeakEloThisSeason),
     ladderRank: record.ladder_rank,
     lastUpdatedAt: record.last_synced_at,
     source: 'cache',
-    rawPayload: record.raw_payload,
+    rawPayload,
   };
 }
 
@@ -115,7 +166,10 @@ function mapProfileToPocketBaseRecord(
     games_played: profile.gamesPlayed,
     win_rate: profile.winRate,
     current_streak: profile.currentStreak,
-    best_legion: profile.bestLegion,
+    lp_games_this_week: profile.lpGamesThisWeek,
+    overall_elo: profile.overallElo,
+    overall_peak_elo: profile.overallPeakElo,
+    overall_peak_elo_this_season: profile.overallPeakEloThisSeason,
     ladder_rank: profile.ladderRank,
     last_synced_at: profile.lastUpdatedAt,
     raw_payload: profile.rawPayload,
@@ -202,9 +256,15 @@ export class PlayersService {
     player: LegionPlayer,
     stats: LegionStats,
   ): PlayerProfile {
-    const wins = toNumber(stats.wins) ?? 0;
-    const losses = toNumber(stats.losses) ?? 0;
-    const gamesPlayed = toNumber(stats.gamesPlayed) ?? wins + losses;
+    const wins =
+      toNumber(stats.rankedWinsThisSeason) ??
+      toNumber(player.rankedWinsThisSeason) ??
+      0;
+    const losses =
+      toNumber(stats.rankedLossesThisSeason) ??
+      toNumber(player.rankedLossesThisSeason) ??
+      0;
+    const gamesPlayed = wins + losses;
     const displayName = String(
       player.playerName ?? player.name ?? requestedName,
     );
@@ -222,13 +282,18 @@ export class PlayersService {
       losses,
       gamesPlayed,
       winRate: calculateWinRate(wins, losses, gamesPlayed),
-      currentStreak: toNumber(stats.currentStreak) ?? null,
-      bestLegion:
-        typeof stats.bestLegion === 'string'
-          ? stats.bestLegion
-          : typeof stats.favoriteMastermind === 'string'
-            ? stats.favoriteMastermind
-            : null,
+      currentStreak: normalizeCurrentStreak(stats, player),
+      lpGamesThisWeek:
+        toNumber(stats.lpGamesThisWeek) ?? toNumber(player.lpGamesThisWeek),
+      overallElo:
+        toNumber(stats.overallElo) ??
+        toNumber(player.overallElo) ??
+        toNumber(stats.ladderPoints),
+      overallPeakElo:
+        toNumber(stats.overallPeakElo) ?? toNumber(player.overallPeakElo),
+      overallPeakEloThisSeason:
+        toNumber(stats.overallPeakEloThisSeason) ??
+        toNumber(player.overallPeakEloThisSeason),
       ladderRank: toNumber(stats.ladderRank),
       lastUpdatedAt: new Date().toISOString(),
       source: 'api',
