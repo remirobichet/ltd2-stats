@@ -29,6 +29,7 @@ test('searches for a player and opens the profile page', async ({ page }) => {
     incomePerWave: [6, 18],
     mercenariesSentPerWave: [['Snail']],
     mercenariesReceivedPerWave: [[]],
+    opponentKingUpgradesPerWave: [[]],
     leaksPerWave: [[]],
     buildPerWave: [['fire_elemental_unit_id:0.5|6']],
   };
@@ -54,6 +55,8 @@ test('searches for a player and opens the profile page', async ({ page }) => {
     kingSpell: 'judgment_ability_id',
     leftKingFinalHp: 0.97,
     rightKingFinalHp: 0,
+    leftKingHpPerWave: [1, 0.97],
+    rightKingHpPerWave: [1, 0],
     player: playerGame,
   };
 
@@ -103,13 +106,21 @@ test('searches for a player and opens the profile page', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'TestPlayer' })).toBeVisible();
   await expect(page.getByText('ELO 2012')).toBeVisible();
   await expect(page.getByText('60%')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Last 10 games' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Last 10 games' }),
+  ).toBeVisible();
   await expect(page.getByText('Castle on wave 21')).toBeVisible();
 
   await page.getByRole('link', { name: /Open game Win/i }).click();
 
   await expect(page).toHaveURL(/\/games\/game-1\?player=12345$/);
-  await expect(page.getByRole('heading', { name: 'Full match breakdown' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Full match breakdown' }),
+  ).toBeVisible();
   await expect(page.getByText('Win for TestPlayer')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'TestPlayer' }).first()).toBeVisible();
+  await expect(page.getByLabel('Game history board')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Wave 21' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'TestPlayer' }).first(),
+  ).toBeVisible();
 });

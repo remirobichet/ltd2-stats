@@ -28,6 +28,7 @@ export interface GamePlayerDetails {
   incomePerWave: number[];
   mercenariesSentPerWave: string[][];
   mercenariesReceivedPerWave: string[][];
+  opponentKingUpgradesPerWave: string[][];
   leaksPerWave: string[][];
   buildPerWave: string[][];
 }
@@ -45,6 +46,8 @@ export interface GameSummary {
   kingSpell: string | null;
   leftKingFinalHp: number | null;
   rightKingFinalHp: number | null;
+  leftKingHpPerWave: number[];
+  rightKingHpPerWave: number[];
   player: GamePlayerDetails | null;
 }
 

@@ -163,12 +163,6 @@ function toNumberArray(value: unknown): number[] {
     .filter((item): item is number => item !== null);
 }
 
-function getLastNumber(value: unknown) {
-  const values = toNumberArray(value);
-
-  return values.length ? (values[values.length - 1] ?? null) : null;
-}
-
 function getTeamSide(
   playerSlot: number | null,
   playerCount: number | null,
@@ -211,6 +205,9 @@ function normalizeLegionMatchesResponse(value: unknown): LegionMatch[] {
 }
 
 function normalizeGameBase(match: LegionMatch): Omit<GameSummary, 'player'> {
+  const leftKingHpPerWave = toNumberArray(match.leftKingPercentHp);
+  const rightKingHpPerWave = toNumberArray(match.rightKingPercentHp);
+
   return {
     id: toStringValue(match._id) ?? toStringValue(match.id) ?? '',
     version: toStringValue(match.version),
@@ -222,8 +219,14 @@ function normalizeGameBase(match: LegionMatch): Omit<GameSummary, 'player'> {
     playerCount: toNumber(match.playerCount),
     humanCount: toNumber(match.humanCount),
     kingSpell: toStringValue(match.kingSpell),
-    leftKingFinalHp: getLastNumber(match.leftKingPercentHp),
-    rightKingFinalHp: getLastNumber(match.rightKingPercentHp),
+    leftKingFinalHp: leftKingHpPerWave.length
+      ? (leftKingHpPerWave[leftKingHpPerWave.length - 1] ?? null)
+      : null,
+    rightKingFinalHp: rightKingHpPerWave.length
+      ? (rightKingHpPerWave[rightKingHpPerWave.length - 1] ?? null)
+      : null,
+    leftKingHpPerWave,
+    rightKingHpPerWave,
   };
 }
 
@@ -262,6 +265,9 @@ function normalizeGamePlayer(
     mercenariesSentPerWave: toStringMatrix(player.mercenariesSentPerWave),
     mercenariesReceivedPerWave: toStringMatrix(
       player.mercenariesReceivedPerWave,
+    ),
+    opponentKingUpgradesPerWave: toStringMatrix(
+      player.opponentKingUpgradesPerWave,
     ),
     leaksPerWave: toStringMatrix(player.leaksPerWave),
     buildPerWave: toStringMatrix(player.buildPerWave),
@@ -342,6 +348,9 @@ function normalizeStoredGamePlayer(
     mercenariesReceivedPerWave: toStringMatrix(
       player.mercenariesReceivedPerWave,
     ),
+    opponentKingUpgradesPerWave: toStringMatrix(
+      player.opponentKingUpgradesPerWave,
+    ),
     leaksPerWave: toStringMatrix(player.leaksPerWave),
     buildPerWave: toStringMatrix(player.buildPerWave),
   };
@@ -378,6 +387,8 @@ function normalizeStoredGameSummary(
     kingSpell: toStringValue(summary.kingSpell),
     leftKingFinalHp: toNumber(summary.leftKingFinalHp),
     rightKingFinalHp: toNumber(summary.rightKingFinalHp),
+    leftKingHpPerWave: toNumberArray(summary.leftKingHpPerWave),
+    rightKingHpPerWave: toNumberArray(summary.rightKingHpPerWave),
     player: player ? normalizeStoredGamePlayer(player) : null,
   };
 }
@@ -396,6 +407,8 @@ function mapGameRecordToDetails(record: PocketBaseGameRecord): GameDetails {
     kingSpell: record.king_spell,
     leftKingFinalHp: record.left_king_final_hp,
     rightKingFinalHp: record.right_king_final_hp,
+    leftKingHpPerWave: toNumberArray(record.raw_payload?.leftKingPercentHp),
+    rightKingHpPerWave: toNumberArray(record.raw_payload?.rightKingPercentHp),
     spellChoices: toStringArray(record.spell_choices),
     players: toStoredGamePlayers(record.players),
   };

@@ -1,11 +1,27 @@
 const LEGION_CDN_BASE_URL = 'https://cdn.legiontd2.com/';
 
+export const GAME_BOARD_COLUMNS = 9;
+export const GAME_BOARD_ROWS = 14;
+
+export interface ParsedGameBoardUnit {
+  id: string;
+  token: string;
+  x: number | null;
+  y: number | null;
+}
+
 function cleanGameToken(value: string | null | undefined) {
   if (!value) {
     return null;
   }
 
-  const cleanedValue = value
+  const tokenValue = value.split(':')[0]?.trim();
+
+  if (!tokenValue) {
+    return null;
+  }
+
+  const cleanedValue = tokenValue
     .replace(/_(?:unit|powerup|ability|legion)_id$/i, '')
     .replace(/_id$/i, '')
     .replace(/([a-z])([A-Z])/g, '$1 $2')
@@ -138,4 +154,31 @@ export function formatCompactNumber(value: number | null | undefined) {
   }
 
   return new Intl.NumberFormat().format(Math.round(value));
+}
+
+export function parseGameBoardUnit(
+  value: string | null | undefined,
+  index = 0,
+): ParsedGameBoardUnit | null {
+  if (!value) {
+    return null;
+  }
+
+  const [rawToken, rawPosition] = value.split(':');
+  const token = rawToken?.trim();
+
+  if (!token) {
+    return null;
+  }
+
+  const [rawX, rawY] = rawPosition?.split('|') ?? [];
+  const x = Number(rawX);
+  const y = Number(rawY);
+
+  return {
+    id: `${token}-${index}-${rawPosition ?? 'unpositioned'}`,
+    token,
+    x: Number.isFinite(x) ? x : null,
+    y: Number.isFinite(y) ? y : null,
+  };
 }
