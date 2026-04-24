@@ -29,7 +29,10 @@ async function refreshProfileData() {
       <NuxtLink to="/" class="text-sm text-text-muted transition hover:text-text">Back to search</NuxtLink>
     </div>
 
-    <ProfileSkeleton v-if="isLoading" />
+    <template v-if="isLoading">
+      <ProfileSkeleton />
+      <ProfileRecentGames :loading="true" />
+    </template>
 
     <UiCard v-else-if="error" class="surface border-danger/30">
       <p class="text-sm uppercase tracking-[0.24em] text-danger">Lookup failed</p>
