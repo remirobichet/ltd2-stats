@@ -11,7 +11,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      appName: 'LDT2 Climb',
+      appName: 'Legion IQ',
       apiBaseUrl:
         process.env.NUXT_PUBLIC_API_BASE_URL || 'http://localhost:3001',
     },

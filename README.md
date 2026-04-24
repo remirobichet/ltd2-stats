@@ -1,4 +1,4 @@
-# Legion Climb Monorepo
+# Legion IQ Monorepo
 
 Monorepo with:
 
