@@ -6,6 +6,7 @@ import {
   formatGameResult,
   formatGameToken,
   formatHpPercent,
+  getGameTokenIconUrl,
 } from '~/lib/game';
 import { calculateWinRate } from '~/lib/player';
 
@@ -35,6 +36,18 @@ describe('game helpers', () => {
   it('normalizes Legion ids into labels', () => {
     expect(formatGameToken('aqua_spirit_unit_id')).toBe('Aqua Spirit');
     expect(formatGameToken('CashOut')).toBe('Cash Out');
+    expect(formatGameToken('element_legion_id')).toBe('Element');
+  });
+
+  it('builds Legion CDN icon urls from known game tokens', () => {
+    expect(getGameTokenIconUrl('venture_powerup_id')).toBe(
+      'https://cdn.legiontd2.com/Icons/Venture.png',
+    );
+    expect(getGameTokenIconUrl('Castle', 'legion')).toBe(
+      'https://cdn.legiontd2.com/Icons/Items/Castle.png',
+    );
+    expect(getGameTokenIconUrl('None', 'legion')).toBeNull();
+    expect(getGameTokenIconUrl(null)).toBeNull();
   });
 
   it('formats king hp ratios', () => {

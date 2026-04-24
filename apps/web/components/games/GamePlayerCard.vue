@@ -5,6 +5,7 @@ import {
   formatCompactNumber,
   formatEloChange,
   formatGameToken,
+  getGameTokenIconUrl,
   isWinningResult,
 } from '~/lib/game';
 
@@ -47,6 +48,10 @@ function getVisibleItems(items, limit = 5) {
 function getRemainingCount(items, limit = 5) {
   return Math.max(0, items.length - limit);
 }
+
+function hideBrokenImage(event) {
+  event.currentTarget.hidden = true;
+}
 </script>
 
 <template>
@@ -70,11 +75,35 @@ function getRemainingCount(items, limit = 5) {
 
     <div class="mt-5 flex flex-wrap gap-2">
       <UiBadge variant="secondary">
-        <Shield class="mr-2 h-3.5 w-3.5" />
+        <span
+          v-if="getGameTokenIconUrl(player.legion, 'legion')"
+          class="mr-2 flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded"
+        >
+          <img
+            :src="getGameTokenIconUrl(player.legion, 'legion')"
+            :alt="formatGameToken(player.legion)"
+            class="h-full w-full object-contain"
+            loading="lazy"
+            @error="hideBrokenImage"
+          >
+        </span>
+        <Shield v-else class="mr-2 h-3.5 w-3.5" />
         {{ formatGameToken(player.legion) }}
       </UiBadge>
       <UiBadge variant="secondary">
-        <Crown class="mr-2 h-3.5 w-3.5" />
+        <span
+          v-if="getGameTokenIconUrl(player.chosenSpell)"
+          class="mr-2 flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded"
+        >
+          <img
+            :src="getGameTokenIconUrl(player.chosenSpell)"
+            :alt="formatGameToken(player.chosenSpell)"
+            class="h-full w-full object-contain"
+            loading="lazy"
+            @error="hideBrokenImage"
+          >
+        </span>
+        <Crown v-else class="mr-2 h-3.5 w-3.5" />
         {{ formatGameToken(player.chosenSpell) }}
       </UiBadge>
       <UiBadge v-if="player.partySize" variant="secondary">

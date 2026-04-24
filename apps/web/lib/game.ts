@@ -1,3 +1,21 @@
+const LEGION_CDN_BASE_URL = 'https://cdn.legiontd2.com/';
+
+function cleanGameToken(value: string | null | undefined) {
+  if (!value) {
+    return null;
+  }
+
+  const cleanedValue = value
+    .replace(/_(?:unit|powerup|ability|legion)_id$/i, '')
+    .replace(/_id$/i, '')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replaceAll('_', ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  return cleanedValue || null;
+}
+
 export function formatGameDuration(seconds: number | null | undefined) {
   if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) {
     return 'N/A';
@@ -79,17 +97,7 @@ export function formatHpPercent(value: number | null | undefined) {
 }
 
 export function formatGameToken(value: string | null | undefined) {
-  if (!value) {
-    return 'N/A';
-  }
-
-  const cleanedValue = value
-    .replace(/_(?:unit|powerup|ability)_id$/i, '')
-    .replace(/_id$/i, '')
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replaceAll('_', ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const cleanedValue = cleanGameToken(value);
 
   if (!cleanedValue) {
     return 'N/A';
@@ -99,6 +107,29 @@ export function formatGameToken(value: string | null | undefined) {
     .split(' ')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+}
+
+export function getGameTokenIconUrl(
+  value: string | null | undefined,
+  type: 'default' | 'legion' = 'default',
+) {
+  const cleanedValue = cleanGameToken(value);
+
+  if (!cleanedValue) {
+    return null;
+  }
+
+  if (cleanedValue.toLowerCase() === 'none') {
+    return null;
+  }
+
+  const iconName = cleanedValue
+    .split(' ')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join('');
+  const iconPath = type === 'legion' ? 'Icons/Items' : 'Icons';
+
+  return `${LEGION_CDN_BASE_URL}${iconPath}/${encodeURIComponent(iconName)}.png`;
 }
 
 export function formatCompactNumber(value: number | null | undefined) {

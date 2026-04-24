@@ -8,6 +8,7 @@ import {
   formatGameDuration,
   formatGameResult,
   formatGameToken,
+  getGameTokenIconUrl,
   isWinningResult,
 } from '~/lib/game';
 
@@ -51,6 +52,10 @@ function getEloChangeClass(value) {
 
 function getCardLabel(game) {
   return `Open game ${formatGameResult(game.player?.result)} ${formatGameDate(game.date)}`;
+}
+
+function hideBrokenImage(event) {
+  event.currentTarget.hidden = true;
 }
 </script>
 
@@ -117,8 +122,16 @@ function getCardLabel(game) {
           </div>
 
           <div class="mt-5 space-y-2">
-            <h3 class="text-xl font-semibold tracking-tight">
-              {{ formatGameToken(game.player?.legion) }} on wave {{ game.endingWave ?? 'N/A' }}
+            <h3 class="flex items-center gap-2 text-xl font-semibold tracking-tight">
+              <img
+                v-if="getGameTokenIconUrl(game.player?.legion, 'legion')"
+                :src="getGameTokenIconUrl(game.player?.legion, 'legion')"
+                :alt="formatGameToken(game.player?.legion)"
+                class="h-8 w-8 rounded-lg object-contain"
+                loading="lazy"
+                @error="hideBrokenImage"
+              >
+              <span>{{ formatGameToken(game.player?.legion) }} on wave {{ game.endingWave ?? 'N/A' }}</span>
             </h3>
             <div class="flex flex-wrap gap-3 text-sm text-text-muted">
               <span class="inline-flex items-center gap-1.5">
@@ -135,7 +148,21 @@ function getCardLabel(game) {
           <div class="mt-5 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
             <div class="rounded-2xl border border-white/10 bg-white/4 p-3">
               <p class="text-text-muted">Spell</p>
-              <p class="mt-1 font-medium">{{ formatGameToken(game.player?.chosenSpell) }}</p>
+              <p class="mt-1 flex min-w-0 max-w-full items-center gap-2 font-medium">
+                <span
+                  v-if="getGameTokenIconUrl(game.player?.chosenSpell)"
+                  class="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md"
+                >
+                  <img
+                    :src="getGameTokenIconUrl(game.player?.chosenSpell)"
+                    :alt="formatGameToken(game.player?.chosenSpell)"
+                    class="h-full w-full object-contain"
+                    loading="lazy"
+                    @error="hideBrokenImage"
+                  >
+                </span>
+                <span class="min-w-0 truncate">{{ formatGameToken(game.player?.chosenSpell) }}</span>
+              </p>
             </div>
             <div class="rounded-2xl border border-white/10 bg-white/4 p-3">
               <p class="text-text-muted">Value</p>
