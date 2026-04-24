@@ -1,4 +1,4 @@
-import { Controller, Get, Inject, Param } from '@nestjs/common';
+import { Controller, Get, Inject, Param, Post } from '@nestjs/common';
 
 import { GamesService } from './games.service.js';
 
@@ -12,6 +12,11 @@ export class GamesController {
   @Get('players/:name/games')
   getRecentGames(@Param('name') name: string) {
     return this.gamesService.getRecentGamesByPlayerName(decodeURIComponent(name));
+  }
+
+  @Post('players/:name/games/refresh')
+  refreshRecentGames(@Param('name') name: string) {
+    return this.gamesService.getRecentGamesByPlayerName(decodeURIComponent(name), true);
   }
 
   @Get('games/:id')

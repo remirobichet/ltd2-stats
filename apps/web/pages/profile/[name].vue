@@ -7,10 +7,15 @@ const {
   data: recentGames,
   status: recentGamesStatus,
   error: recentGamesError,
+  refreshRecentGames,
 } = usePlayerRecentGames(playerName);
 
 const isLoading = computed(() => status.value === 'pending');
 const areRecentGamesLoading = computed(() => recentGamesStatus.value === 'pending');
+
+async function refreshProfileData() {
+  await Promise.all([refreshProfile(), refreshRecentGames()]);
+}
 </script>
 
 <template>
@@ -38,7 +43,7 @@ const areRecentGamesLoading = computed(() => recentGamesStatus.value === 'pendin
     </UiCard>
 
     <template v-else-if="player">
-      <ProfileHeader :player="player" :loading="isLoading" @refresh="refreshProfile" />
+      <ProfileHeader :player="player" :loading="isLoading" @refresh="refreshProfileData" />
       <ProfileStatsGrid :player="player" />
       <ProfileRecentGames
         :games="recentGames"

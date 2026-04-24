@@ -456,12 +456,13 @@ export class GamesService {
     private readonly pocketBaseService: PocketBaseService,
   ) {}
 
-  async getRecentGamesByPlayerName(playerName: string) {
+  async getRecentGamesByPlayerName(playerName: string, forceRefresh = false) {
     const profile = await this.playersService.getProfileByName(playerName);
 
     return this.getRecentGamesByPlayerId(
       profile.externalPlayerId,
       profile.playerName,
+      forceRefresh,
     );
   }
 
@@ -501,18 +502,16 @@ export class GamesService {
   private async getRecentGamesByPlayerId(
     playerId: string,
     playerName: string,
+    forceRefresh = false,
     limit = 10,
   ) {
     if (!playerId.trim()) {
       throw new NotFoundException('Player id is required');
     }
 
-    const cachedSummaries = await this.getCachedPlayerGameSummaries(
-      playerId,
-      limit,
-    );
-
-    console.error(`👀 @RR cachedSummaries`, cachedSummaries);
+    const cachedSummaries = forceRefresh
+      ? null
+      : await this.getCachedPlayerGameSummaries(playerId, limit);
 
     if (cachedSummaries) {
       return cachedSummaries;
@@ -650,7 +649,6 @@ export class GamesService {
     playerId: string,
     playerName: string,
   ) {
-    console.error(`👀 @RR enter ?`);
     const pb = await this.pocketBaseService.createClient();
 
     if (!pb) {
@@ -669,8 +667,8 @@ export class GamesService {
     } catch {
       try {
         await pb.collection('player_game_summaries').create(payload);
-      } catch (error) {
-        console.error(`👀 @RR error`, error);
+      } catch {
+        // Cache writes should never block a live Legion response.
       }
     }
   }
