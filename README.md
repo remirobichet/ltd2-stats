@@ -20,6 +20,7 @@ Common local defaults are already provided for:
 - `LEGION_API_BASE_URL`
 - `POCKETBASE_URL`
 - `PROFILE_CACHE_TTL_MINUTES`
+- `GAME_HISTORY_CACHE_TTL_MINUTES`
 
 ## PocketBase collection
 
@@ -42,6 +43,35 @@ Create a `players` collection with these fields:
 - `ladder_rank` number
 - `last_synced_at` date
 - `raw_payload` json
+
+Create a `games` collection with these fields:
+
+- `external_game_id` text, unique
+- `version` text
+- `date` date
+- `queue_type` text
+- `ending_wave` number
+- `game_length_seconds` number
+- `game_elo` number
+- `player_count` number
+- `human_count` number
+- `king_spell` text
+- `left_king_final_hp` number
+- `right_king_final_hp` number
+- `spell_choices` json
+- `players` json
+- `raw_payload` json
+- `last_synced_at` date
+
+Create a `player_game_summaries` collection with these fields:
+
+- `cache_key` text, unique
+- `player_id` text
+- `player_name` text
+- `game_id` text
+- `date` date
+- `summary` json
+- `last_synced_at` date
 
 ## Commands
 

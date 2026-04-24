@@ -5,8 +5,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import PocketBase from 'pocketbase';
 
+import { PocketBaseService } from '../pocketbase/pocketbase.service.js';
 import type {
   PlayerProfile,
   PocketBasePlayerRecord,
@@ -181,6 +181,8 @@ export class PlayersService {
   constructor(
     @Inject(ConfigService)
     private readonly configService: ConfigService,
+    @Inject(PocketBaseService)
+    private readonly pocketBaseService: PocketBaseService,
   ) {}
 
   async getProfileByName(playerName: string, forceRefresh = false) {
@@ -202,13 +204,23 @@ export class PlayersService {
     return liveProfile;
   }
 
-  private async fetchLiveProfile(playerName: string): Promise<PlayerProfile> {
+  private getLegionConfig() {
     const apiKey = this.configService.get<string>('LEGION_API_KEY');
     const apiBaseUrl = this.configService.get<string>('LEGION_API_BASE_URL');
 
     if (!apiKey) {
       throw new InternalServerErrorException('LEGION_API_KEY is missing');
     }
+
+    if (!apiBaseUrl) {
+      throw new InternalServerErrorException('LEGION_API_BASE_URL is missing');
+    }
+
+    return { apiBaseUrl, apiKey };
+  }
+
+  private async fetchLiveProfile(playerName: string): Promise<PlayerProfile> {
+    const { apiBaseUrl, apiKey } = this.getLegionConfig();
 
     const player = await this.fetchLegion<LegionPlayer>(
       `${apiBaseUrl}/players/byName/${encodeURIComponent(playerName)}`,
@@ -304,28 +316,8 @@ export class PlayersService {
     };
   }
 
-  private async createPocketBaseClient() {
-    const pocketbaseUrl = this.configService.get<string>('POCKETBASE_URL');
-
-    if (!pocketbaseUrl) {
-      return null;
-    }
-
-    const pb = new PocketBase(pocketbaseUrl);
-    const email = this.configService.get<string>('POCKETBASE_SUPERUSER_EMAIL');
-    const password = this.configService.get<string>(
-      'POCKETBASE_SUPERUSER_PASSWORD',
-    );
-
-    if (email && password) {
-      await pb.collection('_superusers').authWithPassword(email, password);
-    }
-
-    return pb;
-  }
-
   private async getCachedProfile(playerName: string) {
-    const pb = await this.createPocketBaseClient();
+    const pb = await this.pocketBaseService.createClient();
 
     if (!pb) {
       return null;
@@ -353,7 +345,7 @@ export class PlayersService {
   }
 
   private async saveProfileToCache(profile: PlayerProfile) {
-    const pb = await this.createPocketBaseClient();
+    const pb = await this.pocketBaseService.createClient();
 
     if (!pb) {
       return;

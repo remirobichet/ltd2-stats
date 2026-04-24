@@ -3,8 +3,14 @@ const route = useRoute();
 const playerName = computed(() => String(route.params.name ?? ''));
 
 const { data: player, status, error, refreshProfile } = usePlayerProfile(playerName);
+const {
+  data: recentGames,
+  status: recentGamesStatus,
+  error: recentGamesError,
+} = usePlayerRecentGames(playerName);
 
 const isLoading = computed(() => status.value === 'pending');
+const areRecentGamesLoading = computed(() => recentGamesStatus.value === 'pending');
 </script>
 
 <template>
@@ -34,6 +40,11 @@ const isLoading = computed(() => status.value === 'pending');
     <template v-else-if="player">
       <ProfileHeader :player="player" :loading="isLoading" @refresh="refreshProfile" />
       <ProfileStatsGrid :player="player" />
+      <ProfileRecentGames
+        :games="recentGames"
+        :loading="areRecentGamesLoading"
+        :error="recentGamesError"
+      />
     </template>
   </section>
 </template>

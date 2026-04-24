@@ -15,7 +15,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm dev -- --port 3100 --host localhost',
+    command: 'pnpm exec nuxt dev --port 3100 --host localhost',
     url: 'http://localhost:3100',
     reuseExistingServer: !process.env.CI,
     timeout: 120000,
